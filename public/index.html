@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stand de Tir Auvergne</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">🎯 Stand de Tir Auvergne</div>
+      <div class="nav-links">
+        <a href="#infos">Infos</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="evenements.html">Événements</a>
+        <a href="admin.html" class="btn-admin">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1 id="siteNom">Stand de Tir Auvergne</h1>
+      <p id="siteDesc" class="subtitle">Bienvenue sur notre site</p>
+    </div>
+  </header>
+
+  <section id="infos" class="section">
+    <div class="container">
+      <h2>Nos Informations</h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>📍 Adresse</h3>
+          <p id="siteAdresse">Chargement...</p>
+        </div>
+        <div class="info-card">
+          <h3>📞 Téléphone</h3>
+          <p id="siteTelephone">Chargement...</p>
+        </div>
+        <div class="info-card">
+          <h3>✉️ Email</h3>
+          <p id="siteEmail">Chargement...</p>
+        </div>
+        <div class="info-card">
+          <h3>⏰ Horaires</h3>
+          <p id="siteHoraires">Chargement...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tarifs" class="section bg-light">
+    <div class="container">
+      <h2>Nos Tarifs</h2>
+      <div class="tarifs-grid" id="tarifsContainer">
+        <p>Chargement des tarifs...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2025 Stand de Tir Auvergne. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Charger les données du site
+    async function chargerDonnees() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        document.getElementById('siteNom').textContent = data.nom;
+        document.getElementById('siteDesc').textContent = data.description;
+        document.getElementById('siteAdresse').textContent = data.adresse;
+        document.getElementById('siteTelephone').textContent = data.telephone;
+        document.getElementById('siteEmail').textContent = data.email;
+        document.getElementById('siteHoraires').textContent = data.horaires;
+        
+        // Afficher les tarifs
+        const tarifsHTML = data.tarifs.map(tarif => `
+          <div class="tarif-card">
+            <h3>${tarif.nom}</h3>
+            <p class="prix">${tarif.prix}</p>
+          </div>
+        `).join('');
+        document.getElementById('tarifsContainer').innerHTML = tarifsHTML;
+      } catch (error) {
+        console.error('Erreur lors du chargement:', error);
+      }
+    }
+
+    chargerDonnees();
+  </script>
+</body>
+</html>

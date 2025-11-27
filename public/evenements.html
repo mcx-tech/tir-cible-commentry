@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Événements - Stand de Tir Auvergne</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">🎯 Stand de Tir Auvergne</div>
+      <div class="nav-links">
+        <a href="index.html#infos">Infos</a>
+        <a href="index.html#tarifs">Tarifs</a>
+        <a href="evenements.html">Événements</a>
+        <a href="admin.html" class="btn-admin">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>📅 Nos Événements</h1>
+      <p class="subtitle">Découvrez les compétitions et cours à venir</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="evenements-container" id="evenementsContainer">
+        <p>Chargement des événements...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2025 Stand de Tir Auvergne. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Charger les événements
+    async function chargerEvenements() {
+      try {
+        const response = await fetch('/api/evenements');
+        const evenements = await response.json();
+        
+        if (evenements.length === 0) {
+          document.getElementById('evenementsContainer').innerHTML = '<p style="text-align: center; color: #999;">Aucun événement pour le moment.</p>';
+          return;
+        }
+
+        const html = evenements.map(evt => `
+          <div class="event-card">
+            <div class="event-date">
+              <div class="event-day">${new Date(evt.date).getDate()}</div>
+              <div class="event-month">${new Date(evt.date).toLocaleDateString('fr-FR', { month: 'short' })}</div>
+            </div>
+            <div class="event-content">
+              <h3>${evt.titre}</h3>
+              <p class="event-time">⏰ ${evt.heure}</p>
+              <p class="event-description">${evt.description}</p>
+            </div>
+          </div>
+        `).join('');
+        
+        document.getElementById('evenementsContainer').innerHTML = html;
+      } catch (error) {
+        console.error('Erreur:', error);
+        document.getElementById('evenementsContainer').innerHTML = '<p>Erreur lors du chargement des événements</p>';
+      }
+    }
+
+    chargerEvenements();
+  </script>
+</body>
+</html>
