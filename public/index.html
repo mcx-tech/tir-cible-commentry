@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stand de Tir Auvergne</title>
+  <title>Tir Cible Commentry</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav class="navbar">
     <div class="container">
-      <div class="logo">🎯 Stand de Tir Auvergne</div>
+      <div class="logo" id="navLogo">🎯 Tir Cible Commentry</div>
       <div class="nav-links">
         <a href="#infos">Infos</a>
         <a href="#tarifs">Tarifs</a>
         <a href="evenements.html">Événements</a>
+        <a href="palmares.html">Palmarès</a>
+        <a href="galerie.html">Photos</a>
+        <a href="reglement.html">Règlement</a>
         <a href="admin.html" class="btn-admin">Admin</a>
       </div>
     </div>
@@ -21,10 +24,18 @@
 
   <header class="hero">
     <div class="container">
-      <h1 id="siteNom">Stand de Tir Auvergne</h1>
+      <h1 id="siteNom">Tir Cible Commentry</h1>
       <p id="siteDesc" class="subtitle">Bienvenue sur notre site</p>
     </div>
   </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="annonces-panel" id="annoncesPanel">
+        <p>Chargement des annonces...</p>
+      </div>
+    </div>
+  </section>
 
   <section id="infos" class="section">
     <div class="container">
@@ -60,7 +71,7 @@
   </section>
 
   <footer class="footer">
-    <p>&copy; 2025 Stand de Tir Auvergne. Tous droits réservés.</p>
+    <p>&copy; 2025 Tir Cible Commentry. Tous droits réservés.</p>
   </footer>
 
   <script>
@@ -76,6 +87,22 @@
         document.getElementById('siteTelephone').textContent = data.telephone;
         document.getElementById('siteEmail').textContent = data.email;
         document.getElementById('siteHoraires').textContent = data.horaires;
+        
+        // Mettre à jour le logo dans la navbar
+        const navLogo = document.getElementById('navLogo');
+        if (data.logo && data.logo.trim() !== '') {
+          navLogo.innerHTML = `<img src="${data.logo}" alt="${data.nom}" class="nav-logo-img"> ${data.nom}`;
+        } else {
+          navLogo.innerHTML = `🎯 ${data.nom}`;
+        }
+        
+        // Afficher les annonces
+        const annoncesPanel = document.getElementById('annoncesPanel');
+        if (data.annonces && data.annonces.trim() !== '') {
+          annoncesPanel.innerHTML = data.annonces;
+        } else {
+          annoncesPanel.style.display = 'none';
+        }
         
         // Afficher les tarifs
         const tarifsHTML = data.tarifs.map(tarif => `

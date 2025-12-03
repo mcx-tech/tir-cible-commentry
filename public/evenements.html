@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Événements - Stand de Tir Auvergne</title>
+  <title>Événements - Tir Cible Commentry</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav class="navbar">
     <div class="container">
-      <div class="logo">🎯 Stand de Tir Auvergne</div>
+      <div class="logo" id="navLogo">🎯 Tir Cible Commentry</div>
       <div class="nav-links">
         <a href="index.html#infos">Infos</a>
         <a href="index.html#tarifs">Tarifs</a>
         <a href="evenements.html">Événements</a>
+        <a href="palmares.html">Palmarès</a>
+        <a href="galerie.html">Photos</a>
+        <a href="reglement.html">Règlement</a>
         <a href="admin.html" class="btn-admin">Admin</a>
       </div>
     </div>
@@ -35,10 +38,27 @@
   </section>
 
   <footer class="footer">
-    <p>&copy; 2025 Stand de Tir Auvergne. Tous droits réservés.</p>
+    <p>&copy; 2025 Tir Cible Commentry. Tous droits réservés.</p>
   </footer>
 
   <script>
+    // Charger le logo dans la navbar
+    async function chargerLogo() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        const navLogo = document.getElementById('navLogo');
+        if (data.logo && data.logo.trim() !== '') {
+          navLogo.innerHTML = `<img src="${data.logo}" alt="${data.nom}" class="nav-logo-img"> ${data.nom}`;
+        } else {
+          navLogo.innerHTML = `🎯 ${data.nom}`;
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
     // Charger les événements
     async function chargerEvenements() {
       try {
@@ -71,6 +91,7 @@
       }
     }
 
+    chargerLogo();
     chargerEvenements();
   </script>
 </body>
