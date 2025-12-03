@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galerie Photos - Tir Cible Commentry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo" id="navLogo">🎯 Tir Cible Commentry</div>
+      <div class="nav-links">
+        <a href="index.html#infos">Infos</a>
+        <a href="index.html#tarifs">Tarifs</a>
+        <a href="evenements.html">Événements</a>
+        <a href="palmares.html">Palmarès</a>
+        <a href="galerie.html">Photos</a>
+        <a href="reglement.html">Règlement</a>
+        <a href="admin.html" class="btn-admin">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>📸 Galerie Photos</h1>
+      <p class="subtitle">Compétitions, événements et vie du club</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="galerie-grid" id="galerieContainer">
+        <p>Chargement des photos...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" style="display: none;">
+    <span class="lightbox-close">&times;</span>
+    <img class="lightbox-content" id="lightboxImg">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2025 Tir Cible Commentry. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Charger le logo dans la navbar
+    async function chargerLogo() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        const navLogo = document.getElementById('navLogo');
+        if (data.logo && data.logo.trim() !== '') {
+          navLogo.innerHTML = `<img src="${data.logo}" alt="${data.nom}" class="nav-logo-img"> ${data.nom}`;
+        } else {
+          navLogo.innerHTML = `🎯 ${data.nom}`;
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Charger les photos
+    async function chargerPhotos() {
+      try {
+        const response = await fetch('/api/photos');
+        const photos = await response.json();
+        
+        if (photos.length === 0) {
+          document.getElementById('galerieContainer').innerHTML = '<p style="text-align: center; color: #999;">Aucune photo pour le moment.</p>';
+          return;
+        }
+
+        const html = photos.map(photo => {
+          // Si pas d'image, ne pas afficher la carte
+          if (!photo.image || photo.image.trim() === '') {
+            return '';
+          }
+          
+          return `
+            <div class="photo-card" onclick="ouvrirLightbox('${photo.image.replace(/'/g, "\\'")}', '${photo.titre}', '${photo.description}')">
+              <div class="photo-wrapper">
+                <img src="${photo.image}" alt="${photo.titre}" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="photo-zoom">🔍</span>
+                </div>
+              </div>
+              <div class="photo-info">
+                <h3>${photo.titre}</h3>
+                <p class="photo-date">📅 ${new Date(photo.date).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                <p class="photo-description">${photo.description}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        document.getElementById('galerieContainer').innerHTML = html;
+      } catch (error) {
+        console.error('Erreur:', error);
+        document.getElementById('galerieContainer').innerHTML = '<p>Erreur lors du chargement des photos</p>';
+      }
+    }
+
+    // Ouvrir la lightbox
+    function ouvrirLightbox(imageSrc, titre, description) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightboxImg');
+      const caption = document.getElementById('lightboxCaption');
+      
+      lightbox.style.display = 'flex';
+      img.src = imageSrc;
+      caption.innerHTML = `<strong>${titre}</strong><br>${description}`;
+      
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Fermer la lightbox
+    document.querySelector('.lightbox-close').addEventListener('click', () => {
+      document.getElementById('lightbox').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    });
+
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') {
+        document.getElementById('lightbox').style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+
+    chargerLogo();
+    chargerPhotos();
+  </script>
+</body>
+</html>

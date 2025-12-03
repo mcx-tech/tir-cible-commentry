@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Stand de Tir Auvergne</title>
+  <title>Admin - Tir Cible Commentry</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,13 +41,56 @@
   <div id="adminPage" class="admin-container" style="display: none;">
     <nav class="admin-navbar">
       <div class="container">
-        <div class="logo">🎯 Admin - Stand de Tir</div>
+        <div class="logo" id="adminNavLogo">🎯 Admin - Stand de Tir</div>
         <button id="logoutBtn" class="btn-danger">Déconnexion</button>
       </div>
     </nav>
 
     <div class="container">
       <h1>Tableau de Bord Administrateur</h1>
+      
+      <!-- Section Logo -->
+      <section class="admin-section">
+        <h2>Gestion du Logo</h2>
+        
+        <div class="logo-upload-container">
+          <div class="logo-preview-large" id="logoPreviewLarge">
+            <div class="no-logo-placeholder">
+              <span>🎯</span>
+              <p>Aucun logo configuré</p>
+            </div>
+          </div>
+          
+          <div class="logo-upload-controls">
+            <div class="form-group">
+              <label for="logoFileInput" class="btn-primary upload-btn">
+                📁 Choisir une image
+              </label>
+              <input type="file" id="logoFileInput" accept="image/*" style="display: none;">
+              <small class="help-text-inline">Formats acceptés : PNG, JPG, GIF, SVG, WebP (max 5MB)</small>
+            </div>
+            
+            <div id="logoFileName" class="file-name"></div>
+            
+            <button id="uploadLogoBtn" class="btn-secondary" style="display: none;">
+              ⬆️ Uploader le logo
+            </button>
+            
+            <button id="deleteLogoBtn" class="btn-danger" style="display: none;">
+              🗑️ Supprimer le logo
+            </button>
+            
+            <div id="uploadProgress" class="upload-progress" style="display: none;">
+              <div class="progress-bar">
+                <div class="progress-fill"></div>
+              </div>
+              <p>Upload en cours...</p>
+            </div>
+            
+            <p id="logoMessage" class="message"></p>
+          </div>
+        </div>
+      </section>
       
       <!-- Section Infos Générales -->
       <section class="admin-section">
@@ -88,6 +131,20 @@
         <p id="infoMessage" class="message"></p>
       </section>
 
+      <!-- Section Annonces -->
+      <section class="admin-section">
+        <h2>Annonces et Actualités</h2>
+        <div class="form-group">
+          <label>Contenu des annonces (affiché sur la page d'accueil) :</label>
+          <div id="annoncesEditor" style="min-height: 300px; background: white;"></div>
+          <small class="help-text-inline">
+            Utilisez la barre d'outils pour formater vos annonces (gras, listes, couleurs, etc.)
+          </small>
+        </div>
+        <button id="saveAnnoncesBtn" class="btn-primary">Enregistrer les annonces</button>
+        <p id="annoncesMessage" class="message"></p>
+      </section>
+
       <!-- Section Tarifs -->
       <section class="admin-section">
         <h2>Gestion des Tarifs</h2>
@@ -105,13 +162,100 @@
         <button id="saveEventsBtn" class="btn-primary" style="margin-left: 10px;">Enregistrer les événements</button>
         <p id="eventMessage" class="message"></p>
       </section>
+
+      <!-- Section Règlement Intérieur -->
+      <section class="admin-section">
+        <h2>Règlement Intérieur</h2>
+        <div class="form-group">
+          <label>Contenu du règlement :</label>
+          <div id="reglementEditor" style="min-height: 400px; background: white;"></div>
+          <small class="help-text-inline">
+            Utilisez la barre d'outils pour formater votre texte (gras, italique, listes, titres, etc.)
+          </small>
+        </div>
+        <button id="saveReglementBtn" class="btn-primary">Enregistrer le règlement</button>
+        <p id="reglementMessage" class="message"></p>
+      </section>
+
+      <!-- Section Palmarès -->
+      <section class="admin-section">
+        <h2>Gestion du Palmarès</h2>
+        <div id="palmaresAdmin"></div>
+        <button id="addPalmaresBtn" class="btn-secondary">+ Ajouter une compétition</button>
+        <button id="savePalmaresBtn" class="btn-primary" style="margin-left: 10px;">Enregistrer le palmarès</button>
+        <p id="palmaresMessage" class="message"></p>
+      </section>
+
+      <!-- Section Galerie Photos -->
+      <section class="admin-section">
+        <h2>Gestion de la Galerie Photos</h2>
+        <div id="photosAdmin"></div>
+        <button id="addPhotoBtn" class="btn-secondary">+ Ajouter une photo</button>
+        <button id="savePhotosBtn" class="btn-primary" style="margin-left: 10px;">Enregistrer la galerie</button>
+        <p id="photosMessage" class="message"></p>
+      </section>
+
+      <!-- Section Annonces -->
+      <section class="admin-section">
+        <h2>Annonces et Informations</h2>
+        <p class="help-text-inline">Ces annonces s'affichent en haut de la page d'accueil.</p>
+        <div class="form-group">
+          <div id="annoncesEditor" style="min-height: 300px; background: white;"></div>
+        </div>
+        <button id="saveAnnoncesBtn" class="btn-primary">Enregistrer les annonces</button>
+        <p id="annoncesMessage" class="message"></p>
+      </section>
     </div>
   </div>
+
+  <!-- Quill CSS -->
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  
+  <!-- Quill JS -->
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 
   <script>
     const API_URL = '';
     let token = localStorage.getItem('authToken');
     let currentData = {};
+    let selectedFile = null;
+    let quillEditor = null;
+    let annoncesEditor = null;
+
+    // Initialiser l'éditeur Quill après le chargement de la page
+    function initQuillEditor() {
+      quillEditor = new Quill('#reglementEditor', {
+        theme: 'snow',
+        modules: {
+          toolbar: [
+            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'indent': '-1'}, { 'indent': '+1' }],
+            [{ 'align': [] }],
+            ['link'],
+            ['clean']
+          ]
+        },
+        placeholder: 'Rédigez votre règlement intérieur ici...'
+      });
+
+      annoncesEditor = new Quill('#annoncesEditor', {
+        theme: 'snow',
+        modules: {
+          toolbar: [
+            [{ 'header': [3, 4, false] }],
+            ['bold', 'italic', 'underline'],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            ['link'],
+            ['clean']
+          ]
+        },
+        placeholder: 'Rédigez vos annonces ici...'
+      });
+    }
 
     // Gestion de la connexion
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -160,6 +304,123 @@
       document.getElementById('adminPage').style.display = 'none';
     }
 
+    // === GESTION DU LOGO ===
+    
+    // Sélection de fichier
+    document.getElementById('logoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        selectedFile = file;
+        document.getElementById('logoFileName').textContent = `Fichier sélectionné: ${file.name}`;
+        document.getElementById('uploadLogoBtn').style.display = 'inline-block';
+        
+        // Aperçu local
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          afficherLogoPreview(event.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Upload du logo
+    document.getElementById('uploadLogoBtn').addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      const formData = new FormData();
+      formData.append('logo', selectedFile);
+
+      try {
+        document.getElementById('uploadProgress').style.display = 'block';
+        document.getElementById('uploadLogoBtn').disabled = true;
+
+        const response = await fetch(API_URL + '/api/admin/upload-logo', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+        
+        document.getElementById('uploadProgress').style.display = 'none';
+        document.getElementById('uploadLogoBtn').disabled = false;
+
+        if (data.success) {
+          document.getElementById('logoMessage').textContent = '✅ Logo uploadé avec succès !';
+          document.getElementById('logoMessage').style.display = 'block';
+          document.getElementById('uploadLogoBtn').style.display = 'none';
+          document.getElementById('deleteLogoBtn').style.display = 'inline-block';
+          
+          afficherLogoPreview(data.logo);
+          updateAdminNavLogo(data.logo, currentData.nom);
+          
+          setTimeout(() => {
+            document.getElementById('logoMessage').style.display = 'none';
+          }, 3000);
+        } else {
+          document.getElementById('logoMessage').textContent = '❌ ' + data.message;
+          document.getElementById('logoMessage').style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        document.getElementById('uploadProgress').style.display = 'none';
+        document.getElementById('uploadLogoBtn').disabled = false;
+        document.getElementById('logoMessage').textContent = '❌ Erreur lors de l\'upload';
+        document.getElementById('logoMessage').style.display = 'block';
+      }
+    });
+
+    // Supprimer le logo
+    document.getElementById('deleteLogoBtn').addEventListener('click', async () => {
+      if (!confirm('Voulez-vous vraiment supprimer le logo ?')) return;
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/logo', {
+          method: 'DELETE',
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById('logoMessage').textContent = '✅ Logo supprimé';
+          document.getElementById('logoMessage').style.display = 'block';
+          document.getElementById('deleteLogoBtn').style.display = 'none';
+          document.getElementById('logoFileName').textContent = '';
+          selectedFile = null;
+          
+          afficherLogoPreview(null);
+          updateAdminNavLogo(null, currentData.nom);
+          
+          setTimeout(() => {
+            document.getElementById('logoMessage').style.display = 'none';
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // Afficher l'aperçu du logo
+    function afficherLogoPreview(logoUrl) {
+      const preview = document.getElementById('logoPreviewLarge');
+      if (logoUrl && logoUrl.trim() !== '') {
+        preview.innerHTML = `<img src="${logoUrl}" alt="Logo">`;
+        document.getElementById('deleteLogoBtn').style.display = 'inline-block';
+      } else {
+        preview.innerHTML = `
+          <div class="no-logo-placeholder">
+            <span>🎯</span>
+            <p>Aucun logo configuré</p>
+          </div>
+        `;
+        document.getElementById('deleteLogoBtn').style.display = 'none';
+      }
+    }
+
     // Charger les données de l'admin
     async function chargerDonneesAdmin() {
       try {
@@ -184,13 +445,43 @@
         document.getElementById('emailSite').value = data.email;
         document.getElementById('horairesSite').value = data.horaires;
 
+        // Afficher le logo
+        afficherLogoPreview(data.logo);
+        updateAdminNavLogo(data.logo, data.nom);
+
         // Afficher les tarifs
         afficherTarifs(data.tarifs);
 
         // Afficher les événements
         afficherEvenements(data.evenements || []);
+
+        // Afficher le règlement dans l'éditeur Quill
+        if (quillEditor && data.reglement) {
+          quillEditor.root.innerHTML = data.reglement;
+        }
+
+        // Afficher les annonces dans l'éditeur Quill
+        if (annoncesEditor && data.annonces) {
+          annoncesEditor.root.innerHTML = data.annonces;
+        }
+
+        // Afficher le palmarès
+        afficherPalmares(data.palmares || []);
+
+        // Afficher les photos
+        afficherPhotos(data.photos || []);
       } catch (error) {
         console.error('Erreur:', error);
+      }
+    }
+
+    // Mettre à jour le logo de la navbar admin
+    function updateAdminNavLogo(logo, nom) {
+      const navLogo = document.getElementById('adminNavLogo');
+      if (logo && logo.trim() !== '') {
+        navLogo.innerHTML = `<img src="${logo}" alt="${nom}" class="nav-logo-img"> Admin - ${nom}`;
+      } else {
+        navLogo.innerHTML = `🎯 Admin - ${nom}`;
       }
     }
 
@@ -243,7 +534,13 @@
 
         if (response.ok) {
           document.getElementById('infoMessage').textContent = '✅ Informations mises à jour !';
-          setTimeout(() => { document.getElementById('infoMessage').textContent = ''; }, 3000);
+          document.getElementById('infoMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('infoMessage').style.display = 'none'; 
+          }, 3000);
+          
+          currentData.nom = updatedData.nom;
+          updateAdminNavLogo(currentData.logo, currentData.nom);
         }
       } catch (error) {
         console.error('Erreur:', error);
@@ -275,7 +572,10 @@
 
         if (response.ok) {
           document.getElementById('tarifMessage').textContent = '✅ Tarifs enregistrés !';
-          setTimeout(() => { document.getElementById('tarifMessage').textContent = ''; }, 3000);
+          document.getElementById('tarifMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('tarifMessage').style.display = 'none'; 
+          }, 3000);
         }
       } catch (error) {
         console.error('Erreur:', error);
@@ -300,7 +600,7 @@
     document.getElementById('addEventBtn').addEventListener('click', () => {
       currentData.evenements = currentData.evenements || [];
       currentData.evenements.push({ 
-        id: 0,
+        id: Date.now(),
         titre: 'Nouvel événement', 
         date: new Date().toISOString().split('T')[0],
         heure: '14:00',
@@ -345,7 +645,343 @@
 
         if (response.ok) {
           document.getElementById('eventMessage').textContent = '✅ Événements enregistrés !';
-          setTimeout(() => { document.getElementById('eventMessage').textContent = ''; }, 3000);
+          document.getElementById('eventMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('eventMessage').style.display = 'none'; 
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // Enregistrer le règlement
+    document.getElementById('saveReglementBtn').addEventListener('click', async () => {
+      if (!quillEditor) {
+        alert('Éditeur non initialisé');
+        return;
+      }
+
+      const reglement = quillEditor.root.innerHTML;
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/reglement', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ reglement })
+        });
+
+        if (response.ok) {
+          document.getElementById('reglementMessage').textContent = '✅ Règlement enregistré !';
+          document.getElementById('reglementMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('reglementMessage').style.display = 'none'; 
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // Enregistrer les annonces
+    document.getElementById('saveAnnoncesBtn').addEventListener('click', async () => {
+      if (!annoncesEditor) {
+        alert('Éditeur non initialisé');
+        return;
+      }
+
+      const annonces = annoncesEditor.root.innerHTML;
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/annonces', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ annonces })
+        });
+
+        if (response.ok) {
+          document.getElementById('annoncesMessage').textContent = '✅ Annonces enregistrées !';
+          document.getElementById('annoncesMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('annoncesMessage').style.display = 'none'; 
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // === GESTION DU PALMARÈS ===
+
+    // Afficher le palmarès
+    function afficherPalmares(palmares) {
+      const html = palmares.map((competition, compIndex) => `
+        <div class="palmares-edit-card">
+          <div class="palmares-edit-header">
+            <input type="text" placeholder="Nom de la compétition" value="${competition.competition}" class="palmares-competition" data-index="${compIndex}">
+            <input type="date" value="${competition.date}" class="palmares-date" data-index="${compIndex}">
+            <input type="text" placeholder="Catégorie" value="${competition.categorie}" class="palmares-categorie" data-index="${compIndex}">
+            <button type="button" class="btn-danger btn-small" onclick="supprimerCompetition(${compIndex})">Supprimer</button>
+          </div>
+          <div class="palmares-edit-resultats">
+            <h4>Résultats :</h4>
+            ${competition.resultats.map((resultat, resIndex) => `
+              <div class="resultat-edit">
+                <input type="number" placeholder="Position" value="${resultat.position}" class="resultat-position" data-comp="${compIndex}" data-res="${resIndex}" min="1">
+                <input type="text" placeholder="Nom du tireur" value="${resultat.nom}" class="resultat-nom" data-comp="${compIndex}" data-res="${resIndex}">
+                <input type="text" placeholder="Score (ex: 587/600)" value="${resultat.score}" class="resultat-score" data-comp="${compIndex}" data-res="${resIndex}">
+                <button type="button" class="btn-danger btn-small" onclick="supprimerResultat(${compIndex}, ${resIndex})">X</button>
+              </div>
+            `).join('')}
+            <button type="button" class="btn-secondary btn-small" onclick="ajouterResultat(${compIndex})">+ Ajouter un résultat</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('palmaresAdmin').innerHTML = html;
+    }
+
+    // Ajouter une compétition
+    document.getElementById('addPalmaresBtn').addEventListener('click', () => {
+      currentData.palmares = currentData.palmares || [];
+      currentData.palmares.push({
+        id: Date.now(),
+        competition: 'Nouvelle compétition',
+        date: new Date().toISOString().split('T')[0],
+        categorie: 'Catégorie',
+        resultats: [
+          { position: 1, nom: '', score: '' },
+          { position: 2, nom: '', score: '' },
+          { position: 3, nom: '', score: '' }
+        ]
+      });
+      afficherPalmares(currentData.palmares);
+    });
+
+    // Supprimer une compétition
+    function supprimerCompetition(index) {
+      if (confirm('Voulez-vous vraiment supprimer cette compétition ?')) {
+        currentData.palmares.splice(index, 1);
+        afficherPalmares(currentData.palmares);
+      }
+    }
+
+    // Ajouter un résultat
+    function ajouterResultat(compIndex) {
+      const nextPosition = currentData.palmares[compIndex].resultats.length + 1;
+      currentData.palmares[compIndex].resultats.push({
+        position: nextPosition,
+        nom: '',
+        score: ''
+      });
+      afficherPalmares(currentData.palmares);
+    }
+
+    // Supprimer un résultat
+    function supprimerResultat(compIndex, resIndex) {
+      currentData.palmares[compIndex].resultats.splice(resIndex, 1);
+      afficherPalmares(currentData.palmares);
+    }
+
+    // Enregistrer le palmarès
+    document.getElementById('savePalmaresBtn').addEventListener('click', async () => {
+      const competitions = document.querySelectorAll('.palmares-competition');
+      const dates = document.querySelectorAll('.palmares-date');
+      const categories = document.querySelectorAll('.palmares-categorie');
+      
+      const palmares = [];
+      competitions.forEach((comp, compIndex) => {
+        const resultatsElements = document.querySelectorAll(`.resultat-position[data-comp="${compIndex}"]`);
+        const resultats = [];
+        
+        resultatsElements.forEach((posElem, resIndex) => {
+          const nomElem = document.querySelector(`.resultat-nom[data-comp="${compIndex}"][data-res="${resIndex}"]`);
+          const scoreElem = document.querySelector(`.resultat-score[data-comp="${compIndex}"][data-res="${resIndex}"]`);
+          
+          resultats.push({
+            position: parseInt(posElem.value) || (resIndex + 1),
+            nom: nomElem.value,
+            score: scoreElem.value
+          });
+        });
+
+        palmares.push({
+          id: compIndex + 1,
+          competition: comp.value,
+          date: dates[compIndex].value,
+          categorie: categories[compIndex].value,
+          resultats: resultats
+        });
+      });
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/palmares', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ palmares })
+        });
+
+        if (response.ok) {
+          document.getElementById('palmaresMessage').textContent = '✅ Palmarès enregistré !';
+          document.getElementById('palmaresMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('palmaresMessage').style.display = 'none'; 
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // === GESTION DES PHOTOS ===
+
+    // Afficher les photos
+    function afficherPhotos(photos) {
+      const html = photos.map((photo, index) => `
+        <div class="photo-edit-card">
+          <div class="photo-edit-preview">
+            ${photo.image ? `<img src="${photo.image}" alt="${photo.titre}">` : '<div class="no-image">Aucune image</div>'}
+          </div>
+          <div class="photo-edit-details">
+            <input type="text" placeholder="Titre de la photo" value="${photo.titre}" class="photo-titre" data-index="${index}">
+            <input type="date" value="${photo.date}" class="photo-date" data-index="${index}">
+            <textarea placeholder="Description" class="photo-description" data-index="${index}" rows="2">${photo.description}</textarea>
+            <div class="photo-edit-actions">
+              <label class="btn-secondary btn-small" style="cursor: pointer;">
+                📁 Changer l'image
+                <input type="file" accept="image/*" data-index="${index}" class="photo-file-input" style="display: none;" onchange="uploadPhotoFile(${index}, this)">
+              </label>
+              <button type="button" class="btn-danger btn-small" onclick="supprimerPhoto(${index})">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('photosAdmin').innerHTML = html;
+    }
+
+    // Ajouter une photo
+    document.getElementById('addPhotoBtn').addEventListener('click', () => {
+      currentData.photos = currentData.photos || [];
+      currentData.photos.push({
+        id: Date.now(),
+        titre: 'Nouvelle photo',
+        description: '',
+        image: '',
+        date: new Date().toISOString().split('T')[0]
+      });
+      afficherPhotos(currentData.photos);
+    });
+
+    // Supprimer une photo
+    function supprimerPhoto(index) {
+      if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
+        currentData.photos.splice(index, 1);
+        afficherPhotos(currentData.photos);
+      }
+    }
+
+    // Upload d'une photo
+    async function uploadPhotoFile(index, input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/upload-photo', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          currentData.photos[index].image = data.image;
+          afficherPhotos(currentData.photos);
+        } else {
+          alert('Erreur lors de l\'upload: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur lors de l\'upload de la photo');
+      }
+    }
+
+    // Enregistrer les photos
+    document.getElementById('savePhotosBtn').addEventListener('click', async () => {
+      const photosTitres = document.querySelectorAll('.photo-titre');
+      const photosDates = document.querySelectorAll('.photo-date');
+      const photosDescriptions = document.querySelectorAll('.photo-description');
+      
+      const photos = [];
+      photosTitres.forEach((titre, index) => {
+        photos.push({
+          id: index + 1,
+          titre: titre.value,
+          date: photosDates[index].value,
+          description: photosDescriptions[index].value,
+          image: currentData.photos[index]?.image || ''
+        });
+      });
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/photos', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ photos })
+        });
+
+        if (response.ok) {
+          document.getElementById('photosMessage').textContent = '✅ Galerie enregistrée !';
+          document.getElementById('photosMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('photosMessage').style.display = 'none'; 
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    });
+
+    // Enregistrer les annonces
+    document.getElementById('saveAnnoncesBtn').addEventListener('click', async () => {
+      if (!annoncesEditor) {
+        alert('Éditeur non initialisé');
+        return;
+      }
+
+      const annonces = annoncesEditor.root.innerHTML;
+
+      try {
+        const response = await fetch(API_URL + '/api/admin/annonces', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ annonces })
+        });
+
+        if (response.ok) {
+          document.getElementById('annoncesMessage').textContent = '✅ Annonces enregistrées !';
+          document.getElementById('annoncesMessage').style.display = 'block';
+          setTimeout(() => { 
+            document.getElementById('annoncesMessage').style.display = 'none'; 
+          }, 3000);
         }
       } catch (error) {
         console.error('Erreur:', error);
@@ -355,6 +991,7 @@
     // Vérifier si on est connecté au chargement
     if (token) {
       afficherAdmin();
+      initQuillEditor();
       chargerDonneesAdmin();
     } else {
       afficherLogin();

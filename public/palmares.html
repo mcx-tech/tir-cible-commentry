@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palmarès - Tir Cible Commentry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo" id="navLogo">🎯 Tir Cible Commentry</div>
+      <div class="nav-links">
+        <a href="index.html#infos">Infos</a>
+        <a href="index.html#tarifs">Tarifs</a>
+        <a href="evenements.html">Événements</a>
+        <a href="palmares.html">Palmarès</a>
+        <a href="galerie.html">Photos</a>
+        <a href="reglement.html">Règlement</a>
+        <a href="admin.html" class="btn-admin">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>🏆 Palmarès</h1>
+      <p class="subtitle">Nos champions et leurs performances</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div id="palmaresContainer">
+        <p>Chargement du palmarès...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2025 Tir Cible Commentry. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Charger le logo dans la navbar
+    async function chargerLogo() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        const navLogo = document.getElementById('navLogo');
+        if (data.logo && data.logo.trim() !== '') {
+          navLogo.innerHTML = `<img src="${data.logo}" alt="${data.nom}" class="nav-logo-img"> ${data.nom}`;
+        } else {
+          navLogo.innerHTML = `🎯 ${data.nom}`;
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Charger le palmarès
+    async function chargerPalmares() {
+      try {
+        const response = await fetch('/api/palmares');
+        const palmares = await response.json();
+        
+        if (palmares.length === 0) {
+          document.getElementById('palmaresContainer').innerHTML = '<p style="text-align: center; color: #999;">Aucun résultat pour le moment.</p>';
+          return;
+        }
+
+        const html = palmares.map(competition => `
+          <div class="palmares-card">
+            <div class="palmares-header">
+              <h2>${competition.competition}</h2>
+              <div class="palmares-meta">
+                <span class="palmares-date">📅 ${new Date(competition.date).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                <span class="palmares-categorie">🎯 ${competition.categorie}</span>
+              </div>
+            </div>
+            
+            <div class="palmares-podium">
+              ${competition.resultats.map((resultat, index) => {
+                let medalEmoji = '';
+                let medalClass = '';
+                if (resultat.position === 1) {
+                  medalEmoji = '🥇';
+                  medalClass = 'gold';
+                } else if (resultat.position === 2) {
+                  medalEmoji = '🥈';
+                  medalClass = 'silver';
+                } else if (resultat.position === 3) {
+                  medalEmoji = '🥉';
+                  medalClass = 'bronze';
+                } else {
+                  medalEmoji = `${resultat.position}e`;
+                  medalClass = 'other';
+                }
+                
+                return `
+                  <div class="podium-item ${medalClass}">
+                    <span class="podium-position">${medalEmoji}</span>
+                    <span class="podium-name">${resultat.nom}</span>
+                    <span class="podium-score">${resultat.score}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+        
+        document.getElementById('palmaresContainer').innerHTML = html;
+      } catch (error) {
+        console.error('Erreur:', error);
+        document.getElementById('palmaresContainer').innerHTML = '<p>Erreur lors du chargement du palmarès</p>';
+      }
+    }
+
+    chargerLogo();
+    chargerPalmares();
+  </script>
+</body>
+</html>

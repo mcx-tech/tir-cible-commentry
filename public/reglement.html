@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Règlement Intérieur - Tir Cible Commentry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo" id="navLogo">🎯 Tir Cible Commentry</div>
+      <div class="nav-links">
+        <a href="index.html#infos">Infos</a>
+        <a href="index.html#tarifs">Tarifs</a>
+        <a href="evenements.html">Événements</a>
+        <a href="palmares.html">Palmarès</a>
+        <a href="galerie.html">Photos</a>
+        <a href="reglement.html">Règlement</a>
+        <a href="admin.html" class="btn-admin">Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>📋 Règlement Intérieur</h1>
+      <p class="subtitle">À lire attentivement avant toute utilisation du stand</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="reglement-content" id="reglementContent">
+        <p>Chargement du règlement...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2025 Tir Cible Commentry. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    // Charger le logo dans la navbar
+    async function chargerLogo() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        const navLogo = document.getElementById('navLogo');
+        if (data.logo && data.logo.trim() !== '') {
+          navLogo.innerHTML = `<img src="${data.logo}" alt="${data.nom}" class="nav-logo-img"> ${data.nom}`;
+        } else {
+          navLogo.innerHTML = `🎯 ${data.nom}`;
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+      }
+    }
+
+    // Charger et afficher le règlement
+    async function chargerReglement() {
+      try {
+        const response = await fetch('/api/site-info');
+        const data = await response.json();
+        
+        if (data.reglement) {
+          // Afficher le HTML directement
+          document.getElementById('reglementContent').innerHTML = data.reglement;
+        } else {
+          document.getElementById('reglementContent').innerHTML = '<p>Aucun règlement disponible pour le moment.</p>';
+        }
+      } catch (error) {
+        console.error('Erreur:', error);
+        document.getElementById('reglementContent').innerHTML = '<p>Erreur lors du chargement du règlement.</p>';
+      }
+    }
+
+    chargerLogo();
+    chargerReglement();
+  </script>
+</body>
+</html>
